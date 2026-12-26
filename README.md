@@ -5,7 +5,8 @@ Static site + one Netlify Function, deployed on Netlify.
 ```
 index.html        page
 styles.css        styling
-main.js           nav, scroll reveal, hero video, pickup form (Netlify Forms)
+main.js           nav, scroll reveal, hero video, pickup form (Zoho CRM + Netlify Forms)
+zoho.js           sends each enquiry to Zoho CRM as a lead (web form "Website enquiries")
 widget.js         chat bubble (talks to /api/chat)
 netlify/functions/chat.mjs   AI chat assistant (Claude)
 assets/           logos, favicon, share image, hero ad video (mp4 + webm + poster)

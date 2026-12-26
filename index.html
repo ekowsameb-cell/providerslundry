@@ -96,7 +96,7 @@
         <li class="nav-cta-mobile"><a href="#book" class="btn btn-primary">Schedule a pickup</a></li>
       </ul>
     </nav>
-    <a href="https://forms.gle/fAQJPwPyu5YyQ45p8" target="_blank" rel="noopener" class="btn btn-soft btn-sm nav-order">Order online</a>
+    <a href="#book" class="btn btn-soft btn-sm nav-order">Order online</a>
     <a href="#book" class="btn btn-primary btn-sm nav-cta">Schedule a pickup</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
@@ -114,7 +114,7 @@
       <p class="lead">Professional laundry with free pickup and delivery. We wash, fold and iron, and you get your weekend back.</p>
       <div class="hero-cta">
         <a href="#book" class="btn btn-primary btn-lg"><svg class="ic"><use href="#i-truck"/></svg> Schedule a free pickup</a>
-        <a href="https://forms.gle/fAQJPwPyu5YyQ45p8" target="_blank" rel="noopener" class="btn btn-ghost btn-lg">Order online <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a href="#book" class="btn btn-ghost btn-lg">Order online <svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
       <ul class="hero-trust">
         <li><svg class="ic"><use href="#i-truck"/></svg>Free pickup &amp; delivery</li>
@@ -336,19 +336,15 @@
     </div>
 
     <div class="form-card reveal">
-      <div class="order-online">
-        <div><strong>Prefer a form?</strong><small>Fastest way to place a full order</small></div>
-        <a href="https://forms.gle/fAQJPwPyu5YyQ45p8" target="_blank" rel="noopener" class="btn btn-soft btn-sm"><svg class="ic"><use href="#i-clip"/></svg> Order online</a>
-      </div>
-      <h3>Request a pickup</h3>
-      <form name="pickupRequest" method="POST" data-netlify="true" netlify-honeypot="website" id="pickupForm">
+      <h3>Order or request a pickup</h3>
+      <form name="pickupRequest" method="POST" data-netlify="true" netlify-honeypot="website" id="pickupForm" novalidate>
         <input type="hidden" name="form-name" value="pickupRequest">
         <p class="hp"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
         <div class="row2">
-          <label class="field"><span>Full name</span><input type="text" name="name" placeholder="Your name" required autocomplete="name"></label>
-          <label class="field"><span>Phone / WhatsApp</span><input type="tel" name="phone" placeholder="024 XXX XXXX" required autocomplete="tel"></label>
+          <label class="field"><span>Full name *</span><input type="text" name="name" placeholder="Your name" required maxlength="80" autocomplete="name"></label>
+          <label class="field"><span>Phone / WhatsApp *</span><input type="tel" name="phone" placeholder="024 XXX XXXX" required maxlength="30" autocomplete="tel"></label>
         </div>
-        <label class="field"><span>Location (area / landmark)</span><input type="text" name="location" placeholder="e.g. Pedu, near the market" required></label>
+        <label class="field"><span>Location (area / landmark) *</span><input type="text" name="location" placeholder="e.g. Pedu, near the market" required maxlength="100"></label>
         <div class="row2">
           <label class="field"><span>Service</span>
             <select name="service"><option>Wash &amp; Fold</option><option>Wash &amp; Iron</option><option>Dry Cleaning</option><option>Bulk / Linens</option></select>
@@ -357,9 +353,16 @@
             <select name="plan" id="planSelect"><option>One-time order</option><option>Basic Plan</option><option>Standard Plan</option><option>Premium Plan</option></select>
           </label>
         </div>
-        <label class="field"><span>Preferred pickup date</span><input type="date" name="date" id="pickupDate"></label>
-        <label class="field"><span>Message (optional)</span><textarea name="message" rows="3" placeholder="Any special instructions…"></textarea></label>
+        <div class="row2">
+          <label class="field"><span>Preferred pickup date</span><input type="date" name="date" id="pickupDate"></label>
+          <label class="field"><span>Preferred time</span>
+            <select name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+          </label>
+        </div>
+        <label class="field"><span>About how much laundry? (optional)</span><input type="text" name="quantity" placeholder="e.g. 1 bag, 15 items or 8kg" maxlength="80"></label>
+        <label class="field"><span>Message (optional)</span><textarea name="message" rows="3" placeholder="Any special instructions…" maxlength="1000"></textarea></label>
         <button type="submit" class="btn btn-primary btn-block btn-lg"><svg class="ic"><use href="#i-truck"/></svg> Request pickup</button>
+        <p class="form-msg" id="formMsg" role="alert"></p>
       </form>
       <div class="form-ok" id="formOk" hidden>
         <div class="ok-ic"><svg class="ic"><use href="#i-check"/></svg></div>
@@ -383,7 +386,7 @@
       <p>Professional laundry &amp; dry cleaning with free pickup and delivery in Cape Coast. A Providers Group venture.</p>
     </div>
     <div><h4>Explore</h4><ul><li><a href="#services">Services</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#coverage">Coverage</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-    <div><h4>Get in touch</h4><ul><li><a href="https://wa.me/233202775247" target="_blank" rel="noopener">WhatsApp 020 277 5247</a></li><li><a href="mailto:hello@providerslaundry.com">hello@providerslaundry.com</a></li><li><a href="https://forms.gle/fAQJPwPyu5YyQ45p8" target="_blank" rel="noopener">Order online</a></li></ul></div>
+    <div><h4>Get in touch</h4><ul><li><a href="https://wa.me/233202775247" target="_blank" rel="noopener">WhatsApp 020 277 5247</a></li><li><a href="mailto:hello@providerslaundry.com">hello@providerslaundry.com</a></li><li><a href="#book">Order online</a></li></ul></div>
   </div>
   <div class="wrap foot-base"><span>© <span id="yr">2026</span> Providers Laundry. A Providers Group Venture. Cape Coast, Ghana.</span>
     <span class="socials sm">
@@ -396,6 +399,7 @@
 
 <a class="wa-float" href="https://wa.me/233202775247" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
 
+<script src="/zoho.js" defer></script>
 <script src="/main.js" defer></script>
 <script src="/widget.js" data-chat-endpoint="/api/chat" defer></script>
 </body>

@@ -153,6 +153,10 @@
       if ((mode === "order" || mode === "lead") && data.fields) {
         orderFields = data.fields;
       }
+      // A finished order or contact goes to Zoho CRM as a lead
+      if (mode !== "chat" && data.done && data.fields && window.laundryLead) {
+        window.laundryLead(mode === "order" ? "Order in the website chat" : "Contact details left in the website chat", data.fields);
+      }
       if (mode === "order" && data.done) {
         addMsg("Is there anything else I can help with?", "bot");
         resetMode();

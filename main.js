@@ -54,31 +54,74 @@
     date.min = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
 
-  // Pickup form: submit to Netlify Forms without leaving the page
+  // Pickup form: goes to Zoho CRM as a lead, and to Netlify Forms as the backup copy
   const form = document.getElementById("pickupForm");
   const ok = document.getElementById("formOk");
+  const msg = document.getElementById("formMsg");
   const waConfirm = document.getElementById("waConfirm");
+  const serviceInZoho = (service, plan) => {
+    if (/^Basic/.test(plan)) return "Laundry Basic (GHS 399)";
+    if (/^Standard/.test(plan)) return "Laundry Standard GHS 699";
+    if (/^Premium/.test(plan)) return "Laundry Premium";
+    if (/iron/i.test(service)) return "Washing & Ironing";
+    if (/dry/i.test(service)) return "Dry Cleaning";
+    return "Pickup & Delivery";
+  };
+  // The chat assistant uses this too, once someone finishes an order or leaves their details
+  window.laundryLead = (from, f) => window.sendZohoLead({
+    business: "Providers Laundry", name: f.name, phone: f.phone, area: f.location,
+    service: serviceInZoho(f.service || "", f.plan || ""),
+    details: [["From", from], ["Service", f.service], ["Plan", f.plan], ["Pickup date", f.date], ["Pickup time", f.time],
+      ["Quantity", f.quantity], ["Location", f.location], ["Message", f.message || f.notes]],
+  });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    msg.textContent = "";
+    form.querySelectorAll(".field").forEach((x) => x.classList.remove("err"));
+    const f = Object.fromEntries(new FormData(form));
+    if (f.website) return; // hidden box filled in: a bot
+    const bad = ["name", "phone", "location"].filter((n) => (n === "phone" ? !window.validPhone(f[n]) : f[n].trim().length < 2));
+    if (bad.length) {
+      bad.forEach((n) => form.elements[n].closest(".field").classList.add("err"));
+      msg.textContent = bad.length === 1 && bad[0] === "phone" && f.phone.trim()
+        ? "Please check your phone number. It should look like 024 123 4567."
+        : "Please fill in the boxes marked in red.";
+      form.elements[bad[0]].focus();
+      return;
+    }
     const btn = form.querySelector('button[type="submit"]');
+    const label = btn.innerHTML;
     btn.disabled = true;
-    const data = new FormData(form);
-    const summary = `Hi Providers Laundry, I'd like a pickup.\nName: ${data.get("name")}\nPhone: ${data.get("phone")}\nLocation: ${data.get("location")}\nService: ${data.get("service")}\nPlan: ${data.get("plan")}\nDate: ${data.get("date") || "any"}\n${data.get("message") || ""}`;
+    btn.textContent = "Sending…";
+    const summary = `Hi Providers Laundry, I'd like a pickup.\nName: ${f.name}\nPhone: ${f.phone}\nLocation: ${f.location}\nService: ${f.service}\nPlan: ${f.plan}\nDate: ${f.date || "any"}, ${f.time}${f.quantity ? "\nQuantity: " + f.quantity : ""}\n${f.message || ""}`;
     waConfirm.href = "https://wa.me/233202775247?text=" + encodeURIComponent(summary.trim());
-    try {
-      const res = await fetch("/", {
+    const [zoho, backup] = await Promise.all([
+      window.laundryLead("Pickup form on the laundry website", f),
+      fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(data).toString(),
-      });
-      if (!res.ok) throw new Error(res.status);
+        body: new URLSearchParams(f).toString(),
+      }).then((r) => r.ok, () => false),
+    ]);
+    // Copy into the order Google Sheet when that is switched on (best effort)
+    const note = [f.message, f.time !== "Any time" && "Time: " + f.time, f.quantity && "Quantity: " + f.quantity].filter(Boolean).join(". ");
+    fetch("/api/pickup", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...f, message: note }),
+    }).catch(() => {});
+    btn.disabled = false;
+    btn.innerHTML = label;
+    if (zoho || backup) {
+      // No answer from the backup copy: ask for a WhatsApp too, so we're sure it arrived
+      if (!backup) ok.querySelector("p").textContent = "To be sure it reached us, please send it on WhatsApp too.";
       form.hidden = true;
       ok.hidden = false;
-    } catch {
-      // Fall back to WhatsApp so the request is never lost
-      window.open(waConfirm.href, "_blank", "noopener");
-    } finally {
-      btn.disabled = false;
+      ok.scrollIntoView({ block: "center", behavior: "smooth" });
+    } else {
+      // Nothing got through (usually no connection): hand over to WhatsApp so the request isn't lost
+      msg.innerHTML = `We couldn't send your request. <a href="${waConfirm.href}" target="_blank" rel="noopener">Send it on WhatsApp instead</a>`;
     }
   });
 

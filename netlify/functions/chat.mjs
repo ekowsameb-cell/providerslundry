@@ -7,6 +7,7 @@
 // (hidden forms in index.html), so they appear under Forms in the Netlify dashboard.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { sendToSheet } from "../lib/sheet.mjs";
 
 const WHATSAPP = "233202775247";
 const MODEL = "claude-opus-5-5";
@@ -22,7 +23,7 @@ Monthly plans (all include free pickup & delivery):
 - Premium Plan: GHS 1,299/mo. 8 pickups a month, 12kg per bag. Wash, fold & ironing, stain treatment, dry cleaning included (2 items), express 24hr turnaround, dedicated service line.
 One-off orders and express orders are available; their prices are quoted by the team, so offer WhatsApp for a quote (set "escalate" true).
 How it works: book a pickup (call, WhatsApp or online) -> we wash & care -> delivered fresh to your door.
-Contact: WhatsApp / call 020 277 5247, email hello@providerslaundry.com, online order form https://forms.gle/fAQJPwPyu5YyQ45p8.
+Contact: WhatsApp / call 020 277 5247, email hello@providerslaundry.com, online order form https://providerslaundry.com/#book.
 
 Style: warm, friendly, Ghanaian ("Akwaaba" is fine once). Keep replies short: 1-3 sentences or a short list. Plain text only, no markdown. Politely decline topics unrelated to laundry.
 
@@ -145,7 +146,10 @@ export default async (req) => {
         const transcript = [...(history || []), { role: "bot", text: data.reply }]
           .map((h) => `${h.role === "user" ? "Customer" : "Assistant"}: ${h.text}`)
           .join("\n");
-        await saveToForm(intent === "order" ? "chatOrder" : "chatLead", f, transcript);
+        await Promise.all([
+          saveToForm(intent === "order" ? "chatOrder" : "chatLead", f, transcript),
+          sendToSheet({ type: intent, source: "Website chatbot", fields: f, transcript }),
+        ]);
       }
     }
     return json(result);

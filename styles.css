@@ -214,6 +214,10 @@ a.inline,.plans-note a,.small a,.head p a{color:var(--teal2);font-weight:600;tex
 .field input::placeholder,.field textarea::placeholder{color:var(--tx3)}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(14,159,174,.12)}
 .field textarea{resize:vertical}
+.field.err input{border-color:#dc2626}
+.form-msg{font-weight:600;font-size:.92rem;text-align:center;color:#dc2626}
+.form-msg:not(:empty){margin-top:12px}
+.form-msg a{text-decoration:underline}
 .hp{position:absolute;left:-9999px}
 .form-ok{text-align:center;padding:30px 10px}
 .ok-ic{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#e7f6e8;color:var(--green)}
